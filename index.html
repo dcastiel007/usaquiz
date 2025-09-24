@@ -1,0 +1,48 @@
+
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>אפליקציית טריוויה - מסלול כביש החוף</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>אפליקציית טריוויה - 300 פלוס שאלות</h1>
+    <p>מצבים: כרטיסיות - חידון ניקוד - רשימה. חיפוש, קטגוריות וערבוב.</p>
+  </header>
+
+  <section class="controls">
+    <label>קטגוריה:
+      <select id="category"></select>
+    </label>
+    <label>מצב:
+      <select id="mode">
+        <option value="flashcard">כרטיסיות</option>
+        <option value="quiz">חידון</option>
+        <option value="list">רשימה</option>
+      </select>
+    </label>
+    <label>חיפוש:
+      <input id="search" type="search" placeholder="חפש שאלה">
+    </label>
+    <button id="shuffleBtn">ערבב</button>
+    <button id="resetBtn">איפוס</button>
+  </section>
+
+  <section id="status">
+    <span id="counter">0 מתוך 0</span> | 
+    <span id="scoreWrap" class="hidden">ניקוד: <b id="score">0</b></span>
+  </section>
+
+  <main id="app"></main>
+
+  <footer>
+    <small>סטטי לגמרי - פתחו index.html בדפדפן, עובד גם בלי אינטרנט.</small>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
