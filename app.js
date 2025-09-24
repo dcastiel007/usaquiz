@@ -4,19 +4,22 @@
   const appEl = document.getElementById('app');
   const catEl = document.getElementById('category');
   const modeEl = document.getElementById('mode');
+  const sampleEl = document.getElementById('sample');
   const searchEl = document.getElementById('search');
   const counterEl = document.getElementById('counter');
+  const catCountEl = document.getElementById('catCount');
   const scoreWrap = document.getElementById('scoreWrap');
   const scoreEl = document.getElementById('score');
   const shuffleBtn = document.getElementById('shuffleBtn');
   const resetBtn = document.getElementById('resetBtn');
 
-  // Build categories
-  const cats = ['הכל', ...Array.from(new Set(data.map(d => d.cat)))];
+  // Build categories with counts
+  const counts = data.reduce((acc, d) => { acc[d.cat] = (acc[d.cat]||0)+1; return acc; }, {});
+  const cats = ['הכל', ...Object.keys(counts)];
   cats.forEach(c => {
     const opt = document.createElement('option');
     opt.value = c;
-    opt.textContent = c;
+    opt.textContent = c === 'הכל' ? `הכל (${data.length})` : `${c} (${counts[c]})`;
     catEl.appendChild(opt);
   });
 
@@ -24,25 +27,40 @@
   let state = {
     items: [...data],
     idx: 0,
-    score: 0,
-    answered: 0
+    score: 0
   };
 
   function applyFilter(){
-    const cat = catEl.value || 'הכל';
-    const term = (searchEl.value || '').trim();
-    let items = data;
-    if(cat !== 'הכל'){
-      items = items.filter(d => d.cat === cat);
-    }
+    const cat = catEl.value && catEl.value !== 'הכל' ? catEl.value : null;
+    const term = (searchEl.value || '').trim().toLowerCase();
+    const sample = sampleEl.value;
+
+    // base list by category
+    let items = cat ? data.filter(d => d.cat === cat) : [...data];
+
+    // search filter
     if(term){
-      const t = term.toLowerCase();
-      items = items.filter(d => d.q.toLowerCase().includes(t) || d.a.toLowerCase().includes(t));
+      items = items.filter(d => d.q.toLowerCase().includes(term) || d.a.toLowerCase().includes(term));
     }
+
+    // show category count independently
+    catCountEl.textContent = items.length;
+
+    // sample size if not 'all'
+    if(sample !== 'all'){
+      const n = parseInt(sample, 10);
+      // deterministic sample: take first n after shuffle copy
+      const shuffled = [...items];
+      for(let i=shuffled.length-1; i>0; i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      items = shuffled.slice(0, n);
+    }
+
     state.items = items;
     state.idx = 0;
     state.score = 0;
-    state.answered = 0;
     render();
   }
 
@@ -59,18 +77,8 @@
     render();
   }
 
-  function next(){
-    if(state.idx < state.items.length - 1){
-      state.idx += 1;
-      render();
-    }
-  }
-  function prev(){
-    if(state.idx > 0){
-      state.idx -= 1;
-      render();
-    }
-  }
+  function next(){ if(state.idx < state.items.length - 1){ state.idx += 1; render(); } }
+  function prev(){ if(state.idx > 0){ state.idx -= 1; render(); } }
 
   function render(){
     const mode = modeEl.value;
@@ -79,7 +87,7 @@
     scoreWrap.classList.toggle('hidden', mode !== 'quiz');
 
     if(state.items.length === 0){
-      appEl.innerHTML = '<div class="card">לא נמצאו שאלות - נסו לשנות קטגוריה או חיפוש.</div>';
+      appEl.innerHTML = '<div class="card">לא נמצאו שאלות - נסו לשנות קטגוריה, חיפוש או גודל תרגול.</div>';
       return;
     }
 
@@ -176,11 +184,13 @@
   // Events
   catEl.onchange = applyFilter;
   modeEl.onchange = render;
+  sampleEl.onchange = applyFilter;
   searchEl.oninput = () => { applyFilter(); };
   shuffleBtn.onclick = () => { shuffle(); };
-  resetBtn.onclick = () => { searchEl.value=''; catEl.value='הכל'; applyFilter(); };
+  resetBtn.onclick = () => { searchEl.value=''; catEl.value='הכל'; sampleEl.value='all'; applyFilter(); };
 
-  // Init
+  // Init - default to 'הכל' and sample 'all'
   catEl.value = 'הכל';
+  sampleEl.value = 'all';
   applyFilter();
 })();

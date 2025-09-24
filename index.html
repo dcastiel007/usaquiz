@@ -4,13 +4,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>אפליקציית טריוויה - מסלול כביש החוף</title>
+  <title>אפליקציית טריוויה - גרסת תיקון קטגוריות</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
-    <h1>אפליקציית טריוויה - 300 פלוס שאלות</h1>
-    <p>מצבים: כרטיסיות - חידון ניקוד - רשימה. חיפוש, קטגוריות וערבוב.</p>
+    <h1>אפליקציית טריוויה - 300 פלוס ייחודיות</h1>
+    <p>תיקון הצגת קטגוריות - אין הגבלה ל-10. אפשר לבחור גודל מדגם לתרגול.</p>
   </header>
 
   <section class="controls">
@@ -24,6 +24,15 @@
         <option value="list">רשימה</option>
       </select>
     </label>
+    <label>גודל תרגול:
+      <select id="sample">
+        <option value="all">הכל</option>
+        <option value="10">10</option>
+        <option value="25">25</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+      </select>
+    </label>
     <label>חיפוש:
       <input id="search" type="search" placeholder="חפש שאלה">
     </label>
@@ -32,14 +41,15 @@
   </section>
 
   <section id="status">
-    <span id="counter">0 מתוך 0</span> | 
+    <span id="counter">0 מתוך 0</span> |
+    <span>מספר פריטים בקטגוריה: <b id="catCount">0</b></span> |
     <span id="scoreWrap" class="hidden">ניקוד: <b id="score">0</b></span>
   </section>
 
   <main id="app"></main>
 
   <footer>
-    <small>סטטי לגמרי - פתחו index.html בדפדפן, עובד גם בלי אינטרנט.</small>
+    <small>סטטי לגמרי - פתחו index.html. אם רואים 10 בלבד - עברו ל"הכל" בשדה גודל תרגול.</small>
   </footer>
 
   <script src="data.js"></script>
